@@ -1,5 +1,6 @@
 {
   "global": {
+    "ctrl-space": "mod.open:prefix",
     "cmd-q": "app.quit",
     "cmd-h": "app.hide",
     "cmd-alt-h": "app.hide_others",
