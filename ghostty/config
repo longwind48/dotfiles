@@ -76,7 +76,8 @@ keybind = cmd+shift+comma=reload_config
 # Insert literal newline (works in shell + TUIs like Claude Code, opencode)
 # \x1b\r = ESC + CR, which tmux passes through cleanly
 keybind = alt+enter=text:\x1b\r
-keybind = shift+enter=text:\x1b\r
+# Send distinct Shift+Enter for newlines in Pi
+keybind = shift+enter=csi:13;2u
 
 # Quick terminal (Quake-style dropdown)
 keybind = global:ctrl+grave_accent=toggle_quick_terminal
