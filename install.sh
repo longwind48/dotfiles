@@ -76,81 +76,6 @@ install_tmux() {
     mkdir -p "$HOME/.tmux/resurrect"
     success "Tmux resurrect directory created."
 
-    # ccmux tracks live AI coding agent sessions across tmux panes and powers the
-    # Prefix+a picker / Prefix+A sidebar bindings in tmux.conf.
-    if ! command -v ccmux >/dev/null; then
-        if [[ "$OS" == "macos" ]] && command -v brew >/dev/null; then
-            info "Installing ccmux..."
-            brew install epilande/tap/ccmux
-        else
-            warn "ccmux not found. Install it manually: https://github.com/epilande/ccmux"
-        fi
-    fi
-
-    local ccmux_bin
-    ccmux_bin="$(command -v ccmux 2>/dev/null || true)"
-    if command -v bun >/dev/null && command -v git >/dev/null; then
-        info "Installing dotfiles ccmux window-name patch..."
-        if "$DOTFILES_DIR/ccmux/install.sh"; then
-            ccmux_bin="$HOME/.local/bin/ccmux"
-        else
-            warn "Patched ccmux build failed; using ${ccmux_bin:-no ccmux binary}."
-        fi
-    else
-        warn "bun and git are required to build the patched ccmux binary."
-    fi
-
-    if [[ -n "$ccmux_bin" ]]; then
-        info "Installing/updating ccmux agent hooks..."
-        "$ccmux_bin" setup || warn "ccmux setup failed; run 'ccmux setup' manually after installing agent CLIs."
-        if [[ -f "$HOME/.codex/config.toml" ]] && grep -q '^[[:space:]]*codex_hooks[[:space:]]*=' "$HOME/.codex/config.toml"; then
-            info "Updating deprecated Codex hooks feature flag..."
-            perl -0pi -e 's/^([[:space:]]*)codex_hooks([[:space:]]*=)/${1}hooks$2/m' "$HOME/.codex/config.toml"
-        fi
-
-        # ccmux 1.1.0 has end-of-turn Codex hooks but no turn-start hook.
-        # UserPromptSubmit covers normal turns; PreToolUse catches automatic
-        # goal continuations that start without a submitted prompt.
-        if command -v jq >/dev/null && [[ -f "$HOME/.codex/hooks.json" ]]; then
-            local turn_hook="$HOME/.codex/hooks/ccmux-user-prompt-submit.sh"
-            link "$DOTFILES_DIR/codex/hooks/ccmux-user-prompt-submit.sh" "$turn_hook"
-            local hook_event
-            for hook_event in UserPromptSubmit PreToolUse; do
-                if ! jq -e --arg command "$turn_hook" --arg event "$hook_event" \
-                    '.hooks[$event][]?.hooks[]? | select(.command == $command)' \
-                    "$HOME/.codex/hooks.json" >/dev/null; then
-                    local hooks_tmp
-                    hooks_tmp=$(mktemp)
-                    jq --arg command "$turn_hook" --arg event "$hook_event" \
-                        '.hooks[$event] = ((.hooks[$event] // []) + [{
-                            hooks: [{
-                                type: "command",
-                                command: $command,
-                                timeoutSec: 1
-                            }]
-                        }])' \
-                        "$HOME/.codex/hooks.json" > "$hooks_tmp"
-                    mv "$hooks_tmp" "$HOME/.codex/hooks.json"
-                    success "Added ccmux Codex $hook_event hook."
-                fi
-            done
-        fi
-    fi
-
-    # Claude Code -> tmux window-rename hook script (names the window after the
-    # first prompt of a session). The script is symlinked here, but it only runs
-    # once wired as a UserPromptSubmit hook in ~/.claude/settings.json — a file
-    # this repo deliberately doesn't manage (it holds personal/credential config).
-    link "$DOTFILES_DIR/claude/bin/cc-tmux-rename.sh" "$HOME/.claude/bin/cc-tmux-rename.sh"
-    if command -v claude >/dev/null && ! grep -q 'cc-tmux-rename.sh' "$HOME/.claude/settings.json" 2>/dev/null; then
-        warn "To name tmux windows from your first Claude Code prompt, add this hook"
-        warn "to the \"hooks\" object in ~/.claude/settings.json:"
-        cat <<'EOF'
-    "UserPromptSubmit": [
-      { "matcher": "", "hooks": [ { "type": "command", "command": "~/.claude/bin/cc-tmux-rename.sh" } ] }
-    ]
-EOF
-    fi
 }
 
 # Install ghostty configuration
@@ -348,7 +273,6 @@ uninstall() {
     [[ -L "$HOME/.config/cheatsheets/tmux.md" ]] && rm "$HOME/.config/cheatsheets/tmux.md" && success "Removed ~/.config/cheatsheets/tmux.md"
     [[ -L "$HOME/.config/cheatsheets/nvim.md" ]] && rm "$HOME/.config/cheatsheets/nvim.md" && success "Removed ~/.config/cheatsheets/nvim.md"
     [[ -L "$HOME/.config/zsh/aliases.zsh" ]] && rm "$HOME/.config/zsh/aliases.zsh" && success "Removed ~/.config/zsh/aliases.zsh"
-    [[ -L "$HOME/.claude/bin/cc-tmux-rename.sh" ]] && rm "$HOME/.claude/bin/cc-tmux-rename.sh" && success "Removed ~/.claude/bin/cc-tmux-rename.sh (remove the UserPromptSubmit hook from ~/.claude/settings.json manually)"
 
     # Clean up empty directories
     rmdir "$HOME/.config/cheatsheets" 2>/dev/null || true

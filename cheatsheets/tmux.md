@@ -20,16 +20,6 @@
 | `C-Space (` | Previous session |
 | `C-Space )` | Next session |
 
-## AI Agents (ccmux)
-
-| Keybind/Command | Action |
-|-----------------|--------|
-| `C-Space a` | Open ccmux picker popup |
-| `C-Space A` | Toggle ccmux sidebar |
-| `ccmux show` | List tracked agent sessions |
-| `ccmux status` | Show daemon/session status |
-| `ccmux setup` | Install or update agent hooks |
-
 ## Windows
 
 | Keybind | Action |
