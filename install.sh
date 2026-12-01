@@ -101,6 +101,7 @@ install_herdr() {
     # (Settings UI, zoom keys). It does not read config.toml.
     link "$DOTFILES_DIR/herdr-app/keys.json" "$HOME/.config/herdr-app/keys.json"
     link "$DOTFILES_DIR/herdr-app/settings.json" "$HOME/.config/herdr-app/settings.json"
+    link "$DOTFILES_DIR/herdr-app/themes/kanagawa.json" "$HOME/.config/herdr-app/themes/kanagawa.json"
 
     # Plugins are installed via the herdr CLI, not symlinked config. Install the
     # tab-smart-rename plugin (referenced by the keybindings in config.toml) if
@@ -275,6 +276,7 @@ uninstall() {
     [[ -L "$HOME/.config/herdr/config.toml" ]] && rm "$HOME/.config/herdr/config.toml" && success "Removed ~/.config/herdr/config.toml"
     [[ -L "$HOME/.config/herdr-app/keys.json" ]] && rm "$HOME/.config/herdr-app/keys.json" && success "Removed ~/.config/herdr-app/keys.json"
     [[ -L "$HOME/.config/herdr-app/settings.json" ]] && rm "$HOME/.config/herdr-app/settings.json" && success "Removed ~/.config/herdr-app/settings.json"
+    [[ -L "$HOME/.config/herdr-app/themes/kanagawa.json" ]] && rm "$HOME/.config/herdr-app/themes/kanagawa.json" && success "Removed ~/.config/herdr-app/themes/kanagawa.json"
     [[ -L "$HOME/.config/nvim/init.lua" ]] && rm "$HOME/.config/nvim/init.lua" && success "Removed ~/.config/nvim/init.lua"
     [[ -L "$HOME/.config/nvim/lua" ]] && rm "$HOME/.config/nvim/lua" && success "Removed ~/.config/nvim/lua"
     [[ -L "$HOME/.config/cheatsheets/tmux.md" ]] && rm "$HOME/.config/cheatsheets/tmux.md" && success "Removed ~/.config/cheatsheets/tmux.md"
