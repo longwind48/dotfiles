@@ -37,6 +37,7 @@ return {
         "emmet_ls",
         "prismals",
         "ruff",
+        "pyright", -- python go-to-definition/hover (ruff is lint-only)
       },
     })
 
