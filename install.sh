@@ -97,6 +97,11 @@ install_herdr() {
     mkdir -p "$HOME/.config/herdr"
     link "$DOTFILES_DIR/herdr/config.toml" "$HOME/.config/herdr/config.toml"
 
+    # Herdr desktop app reads these live and writes through the symlinks
+    # (Settings UI, zoom keys). It does not read config.toml.
+    link "$DOTFILES_DIR/herdr-app/keys.json" "$HOME/.config/herdr-app/keys.json"
+    link "$DOTFILES_DIR/herdr-app/settings.json" "$HOME/.config/herdr-app/settings.json"
+
     # Plugins are installed via the herdr CLI, not symlinked config. Install the
     # tab-smart-rename plugin (referenced by the keybindings in config.toml) if
     # herdr is present and the plugin isn't already installed.
@@ -268,6 +273,8 @@ uninstall() {
     [[ -L "$HOME/.config/ghostty/config" ]] && rm "$HOME/.config/ghostty/config" && success "Removed ~/.config/ghostty/config"
     [[ -L "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty" ]] && rm "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty" && success "Removed ghostty macOS config"
     [[ -L "$HOME/.config/herdr/config.toml" ]] && rm "$HOME/.config/herdr/config.toml" && success "Removed ~/.config/herdr/config.toml"
+    [[ -L "$HOME/.config/herdr-app/keys.json" ]] && rm "$HOME/.config/herdr-app/keys.json" && success "Removed ~/.config/herdr-app/keys.json"
+    [[ -L "$HOME/.config/herdr-app/settings.json" ]] && rm "$HOME/.config/herdr-app/settings.json" && success "Removed ~/.config/herdr-app/settings.json"
     [[ -L "$HOME/.config/nvim/init.lua" ]] && rm "$HOME/.config/nvim/init.lua" && success "Removed ~/.config/nvim/init.lua"
     [[ -L "$HOME/.config/nvim/lua" ]] && rm "$HOME/.config/nvim/lua" && success "Removed ~/.config/nvim/lua"
     [[ -L "$HOME/.config/cheatsheets/tmux.md" ]] && rm "$HOME/.config/cheatsheets/tmux.md" && success "Removed ~/.config/cheatsheets/tmux.md"
