@@ -31,6 +31,18 @@ type = "shell"
 command = '"${HERDR_BIN_PATH}" plugin pane open --plugin official.browser --entrypoint browser --placement overlay --focus'
 description = "open browser overlay"
 
+[[keys.command]]
+key = "prefix+shift+k"
+type = "shell"
+command = '"${HERDR_BIN_PATH}" plugin action invoke open-board --plugin herdr-board'
+description = "open herdr-board kanban (overlay)"
+
 [theme]
 name = "kanagawa"
 auto_switch = false
+
+[[keys.command]]
+key = "prefix+shift+z"
+type = "plugin_action"
+command = "longwind48.diskzap.here"
+description = "reclaimable space in this directory"
