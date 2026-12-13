@@ -19,6 +19,7 @@ const KEYS = {
   H: swap("left"), J: swap("down"), K: swap("up"), L: swap("right"),
   v: ["pane.split", { direction: "right" }], "-": ["pane.split", { direction: "down" }],
   b: ["layout.toggle", { id: "sidebar" }],
+  "[": ["mod.open", { name: "copy-mode" }],
 };
 for (let i = 1; i <= 9; i++) KEYS[String(i)] = ["tab.select", { index: i }];
 // The pane focused before the current one, across tabs and spaces.
@@ -50,6 +51,6 @@ export default class Prefix extends View {
         closeOverlay(props().overlay);
         if (action) run(action[0], action[1] ?? {});
       })
-      .child("prefix  space  h j k l  v -  x z  c n p 1-9  w  ?   (Esc cancels)");
+      .child("prefix  space  h j k l  v -  x z  c n p 1-9  w  [ copy  ?   (Esc cancels)");
   }
 }
