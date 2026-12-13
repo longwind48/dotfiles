@@ -1,8 +1,10 @@
 // herdr TUI-style prefix. keys.json opens this popup on ctrl-space; the next key
 // runs one command, then it closes. Mirrors the TUI's default prefix keymap.
-// ponytail: no last_pane (no focus-history command) and no cycle/resize/scrollback modes.
+// space = last pane: focus history is recorded into shared("prefix.focus") by the always-shown
+// herdr-glass-status mod, since this popup only lives while open. Another layout needs the same.
+// ponytail: no cycle/resize/scrollback modes.
 import { View, div } from "gpui-kit";
-import { run, closeOverlay, props, theme } from "herdr";
+import { run, closeOverlay, props, theme, shared } from "herdr";
 
 const go = (direction) => ["pane.go", { direction }];
 const swap = (direction) => ["pane.swap", { direction }];
@@ -19,6 +21,8 @@ const KEYS = {
   b: ["layout.toggle", { id: "sidebar" }],
 };
 for (let i = 1; i <= 9; i++) KEYS[String(i)] = ["tab.select", { index: i }];
+// The pane focused before the current one, across tabs and spaces.
+const last = () => { const p = (shared("prefix.focus") ?? [])[1]; return p && ["pane.focus", p]; };
 
 export default class Prefix extends View {
   init(_props, cx) {
@@ -41,10 +45,11 @@ export default class Prefix extends View {
       .on_key_down((e, cx) => {
         cx.stop_propagation();
         const m = e.modifiers;
-        const action = m.control || m.alt || m.platform ? null : KEYS[e.key_char ?? e.key];
+        const k = e.key === "space" ? " " : e.key_char ?? e.key;
+        const action = m.control || m.alt || m.platform ? null : k === " " ? last() : KEYS[k];
         closeOverlay(props().overlay);
         if (action) run(action[0], action[1] ?? {});
       })
-      .child("prefix  h j k l  v -  x z  c n p 1-9  w  ?   (Esc cancels)");
+      .child("prefix  space  h j k l  v -  x z  c n p 1-9  w  ?   (Esc cancels)");
   }
 }
