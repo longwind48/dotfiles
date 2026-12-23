@@ -77,7 +77,7 @@ Run `./install.sh deps` to check and install all dependencies.
 ./install.sh tmux      # Install tmux only
 ./install.sh nvim      # Install neovim (config + Python venv)
 ./install.sh nvim-venv # Create/update neovim Python venv only
-./install.sh zsh       # Install zsh aliases only
+./install.sh zsh       # Install zshrc + aliases (secrets go in ~/.config/zsh/local.zsh, untracked)
 ./install.sh deps      # Check/install dependencies
 ./install.sh uninstall # Remove all symlinks
 ```

@@ -162,9 +162,12 @@ install_cheatsheets() {
 
 # Install zsh aliases
 install_zsh() {
-    info "Installing zsh aliases..."
+    info "Installing zsh config..."
     mkdir -p "$HOME/.config/zsh"
+    link "$DOTFILES_DIR/zsh/zshrc" "$HOME/.zshrc"
     link "$DOTFILES_DIR/zsh/aliases.zsh" "$HOME/.config/zsh/aliases.zsh"
+    [[ -f "$HOME/.config/zsh/local.zsh" ]] || \
+        warn "No ~/.config/zsh/local.zsh: put API keys and other secrets there (sourced by zshrc, not in this repo)."
 
     # Check if already sourced in .zshrc
     if [[ -f "$HOME/.zshrc" ]]; then
@@ -269,6 +272,7 @@ uninstall() {
     [[ -L "$HOME/.config/cheatsheets/tmux.md" ]] && rm "$HOME/.config/cheatsheets/tmux.md" && success "Removed ~/.config/cheatsheets/tmux.md"
     [[ -L "$HOME/.config/cheatsheets/nvim.md" ]] && rm "$HOME/.config/cheatsheets/nvim.md" && success "Removed ~/.config/cheatsheets/nvim.md"
     [[ -L "$HOME/.config/zsh/aliases.zsh" ]] && rm "$HOME/.config/zsh/aliases.zsh" && success "Removed ~/.config/zsh/aliases.zsh"
+    [[ -L "$HOME/.zshrc" ]] && rm "$HOME/.zshrc" && success "Removed ~/.zshrc"
 
     # Clean up empty directories
     rmdir "$HOME/.config/cheatsheets" 2>/dev/null || true
@@ -294,7 +298,7 @@ Commands:
     herdr       Install only Herdr desktop app configuration
     nvim        Install only neovim configuration (incl. Python venv)
     nvim-venv   Create/update the neovim Python venv (molten-nvim/Jupyter)
-    zsh         Install only zsh aliases
+    zsh         Install only zsh config (zshrc + aliases)
     cheatsheets Install only cheatsheets
     deps        Check/install dependencies and Nerd Font
     fonts       Check/install Nerd Font only
