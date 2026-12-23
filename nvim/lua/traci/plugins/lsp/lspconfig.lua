@@ -111,6 +111,10 @@ return {
 				filetypes = { "html", "typescriptreact", "javascriptreact", "css", "sass", "scss", "less", "svelte" },
 			},
 			prismals = {},
+			-- default cmd looks in $NVM_BIN (misses mason's bin); the bundle's shebang is commented out, so run via node
+			turtle_ls = {
+				cmd = { "node", vim.fn.stdpath("data") .. "/mason/bin/turtle-language-server", "--stdio" },
+			},
 		}
 
 		-- Configure and enable each server

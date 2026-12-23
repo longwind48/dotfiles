@@ -47,6 +47,7 @@ return {
         "stylua", -- lua formatter
         "eslint_d",
         "ruff", -- add Ruff linter
+        "turtle-language-server", -- mason-lspconfig has no turtle_ls mapping, so install by package name
       },
     })
   end,

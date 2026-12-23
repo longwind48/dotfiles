@@ -20,6 +20,11 @@ return {
 				liquid = { "prettier" },
 				lua = { "stylua" },
 				python = { "ruff_format" },
+				turtle = { "turtlefmt" },
+			},
+			formatters = {
+				-- turtlefmt only formats files in place, no stdin mode
+				turtlefmt = { command = "turtlefmt", args = { "$FILENAME" }, stdin = false },
 			},
 			format_on_save = {
 				lsp_fallback = true,
