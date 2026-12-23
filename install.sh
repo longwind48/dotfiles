@@ -91,32 +91,18 @@ install_ghostty() {
     success "Ghostty config installed. Reload with Cmd+Shift+,"
 }
 
-# Install herdr configuration
+# Install Herdr desktop app configuration
 install_herdr() {
-    info "Installing herdr configuration..."
-    mkdir -p "$HOME/.config/herdr"
-    link "$DOTFILES_DIR/herdr/config.toml" "$HOME/.config/herdr/config.toml"
-
-    # Herdr desktop app reads these live and writes through the symlinks
-    # (Settings UI, zoom keys). It does not read config.toml.
+    info "Installing Herdr desktop app configuration..."
+    # The app reads these live and writes through the symlinks
+    # (Settings UI, zoom keys).
     link "$DOTFILES_DIR/herdr-app/keys.json" "$HOME/.config/herdr-app/keys.json"
     link "$DOTFILES_DIR/herdr-app/settings.json" "$HOME/.config/herdr-app/settings.json"
-    link "$DOTFILES_DIR/herdr-app/themes/kanagawa.json" "$HOME/.config/herdr-app/themes/kanagawa.json"
-    link "$DOTFILES_DIR/herdr-app/mods/prefix" "$HOME/.config/herdr-app/mods/prefix"
-
-    # Plugins are installed via the herdr CLI, not symlinked config. Install the
-    # tab-smart-rename plugin (referenced by the keybindings in config.toml) if
-    # herdr is present and the plugin isn't already installed.
-    if command -v herdr >/dev/null; then
-        if ! herdr plugin list 2>/dev/null | grep -q tab-smart-rename; then
-            info "Installing herdr tab-smart-rename plugin..."
-            herdr plugin install iurysza/herdr-tab-smart-rename --yes || \
-                warn "herdr plugin install failed; run manually: herdr plugin install iurysza/herdr-tab-smart-rename"
-        fi
-    else
-        warn "herdr not found — install it first, then re-run: ./install.sh herdr"
-    fi
-    success "herdr config installed. Reload a running server with 'herdr server reload-config'."
+    local f
+    for f in "$DOTFILES_DIR"/herdr-app/{themes,layouts,mods}/*; do
+        link "$f" "$HOME/.config/herdr-app/${f#"$DOTFILES_DIR/herdr-app/"}"
+    done
+    success "Herdr desktop config installed."
 }
 
 # Install neovim configuration
@@ -274,11 +260,10 @@ uninstall() {
     [[ -L "$HOME/.tmux.conf" ]] && rm "$HOME/.tmux.conf" && success "Removed ~/.tmux.conf"
     [[ -L "$HOME/.config/ghostty/config" ]] && rm "$HOME/.config/ghostty/config" && success "Removed ~/.config/ghostty/config"
     [[ -L "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty" ]] && rm "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty" && success "Removed ghostty macOS config"
-    [[ -L "$HOME/.config/herdr/config.toml" ]] && rm "$HOME/.config/herdr/config.toml" && success "Removed ~/.config/herdr/config.toml"
-    [[ -L "$HOME/.config/herdr-app/keys.json" ]] && rm "$HOME/.config/herdr-app/keys.json" && success "Removed ~/.config/herdr-app/keys.json"
-    [[ -L "$HOME/.config/herdr-app/settings.json" ]] && rm "$HOME/.config/herdr-app/settings.json" && success "Removed ~/.config/herdr-app/settings.json"
-    [[ -L "$HOME/.config/herdr-app/themes/kanagawa.json" ]] && rm "$HOME/.config/herdr-app/themes/kanagawa.json" && success "Removed ~/.config/herdr-app/themes/kanagawa.json"
-    [[ -L "$HOME/.config/herdr-app/mods/prefix" ]] && rm "$HOME/.config/herdr-app/mods/prefix" && success "Removed ~/.config/herdr-app/mods/prefix"
+    # Only links into this repo: other mods (e.g. diskzap) are symlinked from elsewhere.
+    for f in "$HOME"/.config/herdr-app/{keys.json,settings.json,themes/*,layouts/*,mods/*}; do
+        [[ -L "$f" && "$(readlink "$f")" == "$DOTFILES_DIR"/* ]] && rm "$f" && success "Removed $f"
+    done
     [[ -L "$HOME/.config/nvim/init.lua" ]] && rm "$HOME/.config/nvim/init.lua" && success "Removed ~/.config/nvim/init.lua"
     [[ -L "$HOME/.config/nvim/lua" ]] && rm "$HOME/.config/nvim/lua" && success "Removed ~/.config/nvim/lua"
     [[ -L "$HOME/.config/cheatsheets/tmux.md" ]] && rm "$HOME/.config/cheatsheets/tmux.md" && success "Removed ~/.config/cheatsheets/tmux.md"
@@ -306,7 +291,7 @@ Commands:
     install     Install all configurations (default)
     tmux        Install only tmux configuration
     ghostty     Install only Ghostty configuration
-    herdr       Install only herdr configuration (+ tab-smart-rename plugin)
+    herdr       Install only Herdr desktop app configuration
     nvim        Install only neovim configuration (incl. Python venv)
     nvim-venv   Create/update the neovim Python venv (molten-nvim/Jupyter)
     zsh         Install only zsh aliases
